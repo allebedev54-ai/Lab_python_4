@@ -3,8 +3,6 @@ COLS = 4
 CAPACITY = ROWS * COLS   
 START_SCORE = 20         
 ANTIDOTE_CODE = "d"      
-
-# Описание всех предметов из таблицы
 ITEMS = [
     {"name": "rifle",     "code": "r", "size": 3, "value": 25},
     {"name": "pistol",    "code": "p", "size": 2, "value": 15},
@@ -24,19 +22,12 @@ ITEMS = [
 def choose_items():
     items = ITEMS.copy()       
     chosen_codes = []          
-    # находим словарь с антидотом
     antidote_item = next(item for item in items if item["code"] == ANTIDOTE_CODE)
     chosen_codes.append(ANTIDOTE_CODE) 
-
     free_capacity = CAPACITY - antidote_item["size"]  
-
-    # убираем антидот из списка items, чтобы не выбрать его второй раз
     items = [item for item in items if item["code"] != ANTIDOTE_CODE]
-
     n = len(items) 
     dp = [[0] * (free_capacity + 1) for _ in range(n + 1)]
-
-    # take[i][w] — брали ли мы i-й предмет в оптимальном решении для (i, w)
     take = [[False] * (free_capacity + 1) for _ in range(n + 1)]
 
     # заполняем таблицу dp
@@ -46,27 +37,20 @@ def choose_items():
         value = item["value"]
 
         for w in range(0, free_capacity + 1):
-            # вариант 1: не брать этот предмет
             best = dp[i - 1][w]
-
-            # вариант 2: взять предмет, если он помещается
             if size <= w:
                 candidate = dp[i - 1][w - size] + value
                 if candidate > best:
                     best = candidate
                     take[i][w] = True  
             dp[i][w] = best
-
-    #Восстанавливаем, какие предметы взяли
-
+            
     w = free_capacity
     for i in range(n, 0, -1):
         if take[i][w]:
             item = items[i - 1]
             chosen_codes.append(item["code"])
             w -= item["size"]
-
-    #Считаем итоговые очки по правилу из задания
     code_to_item = {item["code"]: item for item in ITEMS}
     total_score = START_SCORE
 
@@ -98,4 +82,5 @@ if __name__ == "__main__":
     print("Итоговые очки выживания:", score)
     print("Инвентарь:")
     for row in inventory:
+
         print(" ".join(f"[{cell}]" for cell in row))
