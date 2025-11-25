@@ -30,7 +30,6 @@ def choose_items():
     dp = [[0] * (free_capacity + 1) for _ in range(n + 1)]
     take = [[False] * (free_capacity + 1) for _ in range(n + 1)]
 
-    # заполняем таблицу dp
     for i in range(1, n + 1):
         item = items[i - 1]
         size = item["size"]
@@ -51,6 +50,7 @@ def choose_items():
             item = items[i - 1]
             chosen_codes.append(item["code"])
             w -= item["size"]
+            
     code_to_item = {item["code"]: item for item in ITEMS}
     total_score = START_SCORE
 
@@ -66,6 +66,7 @@ def choose_items():
         cells.extend([code] * size)  
     if len(cells) < CAPACITY:
         cells.extend(["."] * (CAPACITY - len(cells)))
+        
     inventory = []
     for row_index in range(ROWS):
         start = row_index * COLS
@@ -84,3 +85,4 @@ if __name__ == "__main__":
     for row in inventory:
 
         print(" ".join(f"[{cell}]" for cell in row))
+
